@@ -144,9 +144,28 @@
 .finder.stuck .fq{display:none}
 .finder.stuck .box{height:32px;min-height:32px}
 @media (max-width:520px){.finder.stuck{padding:6px 0}}
+/* v11: separate fixed mini bar, no layout jump */
+.finder{position:static}
+.finder.stuck{padding:inherit}
+.minibar{position:fixed;left:0;right:0;top:0;z-index:50;padding:7px max(16px,env(safe-area-inset-left,0px));background:var(--paper);border-bottom:1px solid rgba(47,33,22,.3);box-shadow:0 6px 10px -8px rgba(47,33,22,.35);transform:translateY(-110%);visibility:hidden;transition:transform .14s ease-out,visibility 0s linear .14s;will-change:transform}
+.minibar.on{transform:none;visibility:visible;transition:transform .14s ease-out,visibility 0s}
+.minibar .box{display:flex;align-items:center;max-width:30rem;height:34px;margin:0 auto;border:1.5px solid var(--brown);background:transparent}
+.minibar .box:focus-within{border-color:var(--ox)}
+.minibar .box svg{width:15px;height:15px;margin-left:.6rem;color:var(--soft);flex:none}
+.minibar input{flex:1;min-width:0;width:100%;border:0;background:transparent;padding:.3rem .5rem;font:500 .85rem/1.2 var(--mono);letter-spacing:.04em;color:var(--ink);outline:none}
+.minibar input::placeholder{color:rgba(47,33,22,.5);font:500 .85rem var(--mono)}
+.minibar input::-webkit-search-cancel-button{display:none}
+.minibar #kwclear2{align-self:stretch;border:0;background:transparent;color:var(--soft);font:400 1.3rem/1 var(--font);padding:0 .55rem;cursor:pointer}
+.minibar .go{align-self:stretch;border:0;background:var(--brown);color:var(--cream);padding:0 .8rem;font:500 .85rem var(--mono);letter-spacing:.06em;cursor:pointer}
+.minibar .go:hover,.minibar .go:active{background:#1f140c}
+@media (max-width:520px){.minibar input{font-size:16px}.minibar input::placeholder{font-size:.78rem}.minibar .go{font-size:.8rem;padding:0 .7rem}}
+@media (max-width:380px){.minibar input::placeholder{font-size:.7rem;letter-spacing:0}}
+@media (prefers-reduced-motion:reduce){.minibar,.minibar.on{transition:none}}
 .row[hidden]{display:none!important}
 .row.hit .kwtag{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ox)}
 </style></head><body>
+<div class="minibar" id="minibar" aria-hidden="true"><div class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="kwq2" type="search" autocomplete="off" enterkeyhint="search" tabindex="-1" placeholder="Keyword, like WRAPPED" aria-label="The word you commented"><button type="button" id="kwclear2" hidden aria-label="Clear">&times;</button><button type="button" class="go" id="kwgo2">Search</button></div></div>
+
 <title>Decode Dani Resource Hub</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -663,10 +682,21 @@ li:nth-child(2) .fx{animation-delay:-1.2s}li:nth-child(3) .fx{animation-delay:-2
 </script>
 
 <script>
-(function(){var q=document.getElementById("kwq"),c=document.getElementById("kwclear"),n=document.getElementById("kwnone"),rows=[].slice.call(document.querySelectorAll("#reslist .row"));
-function run(){var v=q.value.trim().toLowerCase().replace(/[^a-z0-9 ]/g,""),shown=0;c.hidden=!v;
+(function(){
+var q=document.getElementById("kwq"),q2=document.getElementById("kwq2"),c=document.getElementById("kwclear"),c2=document.getElementById("kwclear2"),n=document.getElementById("kwnone"),bar=document.getElementById("minibar"),rows=[].slice.call(document.querySelectorAll("#reslist .row"));
+function run(src){if(src===q)q2.value=q.value;else if(src===q2)q.value=q2.value;
+var v=q.value.trim().toLowerCase().replace(/[^a-z0-9 ]/g,""),shown=0;c.hidden=c2.hidden=!v;
 rows.forEach(function(r){var k=r.getAttribute("data-k"),t=r.textContent.toLowerCase(),hit=!v||k.indexOf(v)===0||(v.length>2&&t.indexOf(v)>-1);r.hidden=!hit;r.classList.toggle("hit",!!v&&hit);if(hit)shown++;});
 n.hidden=!v||shown>0;}
-q.addEventListener("input",run);document.getElementById("kwgo").addEventListener("click",function(){run();var r=document.querySelector("#reslist .row:not([hidden])");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});q.blur();});q.addEventListener("keydown",function(e){if(e.key==="Enter"){document.getElementById("kwgo").click();}});var f=document.getElementById("finder"),fTop=f.getBoundingClientRect().top+scrollY;addEventListener("resize",function(){if(!f.classList.contains("stuck"))fTop=f.getBoundingClientRect().top+scrollY;});addEventListener("scroll",function(){var s=f.classList.contains("stuck");if(!s&&scrollY>fTop+60)f.classList.add("stuck");else if(s&&scrollY<fTop-10)f.classList.remove("stuck");},{passive:true});c.addEventListener("click",function(){q.value="";run();q.focus();});
-var m=location.hash.match(/^#k=(\w+)/);if(m){q.value=m[1];run();}})();
+function go(inp){run(inp);var r=document.querySelector("#reslist .row:not([hidden])");if(r){var y=r.getBoundingClientRect().top+scrollY-64;scrollTo({top:y,behavior:"smooth"});}inp.blur();}
+[q,q2].forEach(function(inp){inp.addEventListener("input",function(){run(inp);});inp.addEventListener("keydown",function(e){if(e.key==="Enter")go(inp);});});
+document.getElementById("kwgo").addEventListener("click",function(){go(q);});
+document.getElementById("kwgo2").addEventListener("click",function(){go(q2);});
+[c,c2].forEach(function(b){b.addEventListener("click",function(){q.value=q2.value="";run();(b===c?q:q2).focus();});});
+var box=document.querySelector("#finder .box");
+function show(on){bar.classList.toggle("on",on);bar.setAttribute("aria-hidden",on?"false":"true");q2.tabIndex=on?0:-1;}
+if("IntersectionObserver" in window){new IntersectionObserver(function(es){var en=es[0];show(!en.isIntersecting&&en.boundingClientRect.top<0);},{threshold:0}).observe(box);}
+else{addEventListener("scroll",function(){show(box.getBoundingClientRect().bottom<0);},{passive:true});}
+var m=location.hash.match(/^#k=(\w+)/);if(m){q.value=m[1];run(q);}
+})();
 </script></body></html>

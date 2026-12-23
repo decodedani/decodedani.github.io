@@ -140,6 +140,10 @@
 .fq>span{text-wrap:balance}.mbr{display:none}
 @media (max-width:520px){.mbr{display:inline}}
 @media (max-width:380px){.finder input::placeholder{font-size:.7rem;letter-spacing:0}.finder .go{padding:0 .6rem}}
+.finder.stuck{padding:8px 0;border-bottom:1px solid rgba(47,33,22,.3);box-shadow:0 6px 10px -8px rgba(47,33,22,.35)}
+.finder.stuck .fq{display:none}
+.finder.stuck .box{height:32px;min-height:32px}
+@media (max-width:520px){.finder.stuck{padding:6px 0}}
 .row[hidden]{display:none!important}
 .row.hit .kwtag{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ox)}
 </style></head><body>
@@ -663,6 +667,6 @@ li:nth-child(2) .fx{animation-delay:-1.2s}li:nth-child(3) .fx{animation-delay:-2
 function run(){var v=q.value.trim().toLowerCase().replace(/[^a-z0-9 ]/g,""),shown=0;c.hidden=!v;
 rows.forEach(function(r){var k=r.getAttribute("data-k"),t=r.textContent.toLowerCase(),hit=!v||k.indexOf(v)===0||(v.length>2&&t.indexOf(v)>-1);r.hidden=!hit;r.classList.toggle("hit",!!v&&hit);if(hit)shown++;});
 n.hidden=!v||shown>0;}
-q.addEventListener("input",run);document.getElementById("kwgo").addEventListener("click",function(){run();var r=document.querySelector("#reslist .row:not([hidden])");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});q.blur();});q.addEventListener("keydown",function(e){if(e.key==="Enter"){document.getElementById("kwgo").click();}});var f=document.getElementById("finder");addEventListener("scroll",function(){f.classList.toggle("stuck",f.getBoundingClientRect().top<=0&&scrollY>200);},{passive:true});c.addEventListener("click",function(){q.value="";run();q.focus();});
+q.addEventListener("input",run);document.getElementById("kwgo").addEventListener("click",function(){run();var r=document.querySelector("#reslist .row:not([hidden])");if(r)r.scrollIntoView({behavior:"smooth",block:"center"});q.blur();});q.addEventListener("keydown",function(e){if(e.key==="Enter"){document.getElementById("kwgo").click();}});var f=document.getElementById("finder"),fTop=f.getBoundingClientRect().top+scrollY;addEventListener("resize",function(){if(!f.classList.contains("stuck"))fTop=f.getBoundingClientRect().top+scrollY;});addEventListener("scroll",function(){var s=f.classList.contains("stuck");if(!s&&scrollY>fTop+60)f.classList.add("stuck");else if(s&&scrollY<fTop-10)f.classList.remove("stuck");},{passive:true});c.addEventListener("click",function(){q.value="";run();q.focus();});
 var m=location.hash.match(/^#k=(\w+)/);if(m){q.value=m[1];run();}})();
 </script></body></html>

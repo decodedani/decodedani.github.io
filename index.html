@@ -137,6 +137,9 @@
 #atlas.part{padding-top:22px}
 .fq{margin-bottom:.7rem}
 @media (max-width:520px){.finder{padding:28px 0 34px}#atlas.part{padding-top:14px}}
+.fq>span{text-wrap:balance}.mbr{display:none}
+@media (max-width:520px){.mbr{display:inline}}
+@media (max-width:380px){.finder input::placeholder{font-size:.7rem;letter-spacing:0}.finder .go{padding:0 .6rem}}
 .row[hidden]{display:none!important}
 .row.hit .kwtag{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--ox)}
 </style></head><body>
@@ -456,7 +459,7 @@ li:nth-child(2) .fx{animation-delay:-1.2s}li:nth-child(3) .fx{animation-delay:-2
   <main>
     <section class="finder" id="finder" role="search" aria-label="Find your guide">
       <div class="fin">
-        <p class="fq"><b>Commented on a reel?</b><span>Type the <span class="kwmini">KEYWORD</span> you commented to find your guide.</span></p>
+        <p class="fq"><b>Commented on a reel?</b><span>Type the <span class="kwmini">KEYWORD</span> you commented<br class="mbr"> to find your guide.</span></p>
         <div class="box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><input id="kwq" type="search" autocomplete="off" enterkeyhint="search" placeholder="Keyword, like WRAPPED" aria-label="The word you commented" aria-describedby="kwnone"><button type="button" id="kwclear" hidden aria-label="Clear">&times;</button><button type="button" class="go" id="kwgo">Search</button></div>
         <p class="none" id="kwnone" hidden>No guide with that word yet. Check the spelling, or scroll the list below.</p>
       </div>
